@@ -222,6 +222,12 @@ if [ -n "$prev" ]; then
 else
   echo "無"
 fi
+todo="$VAULT/${DFOLDER}/待辦.md"
+if [ -n "$VAULT" ] && [ -f "$todo" ]; then
+  echo
+  echo "待辦總表：${todo#$VAULT/}"
+  tr -d '\r' < "$todo" | grep -E '^## |^\s*- \[ \] ' || echo "無"
+fi
 ) > "$T/8" &
 
 wait
