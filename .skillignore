@@ -28,3 +28,6 @@ superpowers/skills/writing-plans
 superpowers/skills/requesting-code-review
 superpowers/skills/writing-skills
 superpowers/skills/subagent-driven-development
+
+# pstack：benny 是 Slack 回報自動化專用的 skill，要先設定自動化才用得到。
+pstack/automations/*
