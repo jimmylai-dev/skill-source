@@ -211,7 +211,7 @@ done
 ) > "$T/7" &
 
 (
-section "8. 前一篇日報未完成的待處理"
+section "8. 前一篇日報未完成的待處理與發想"
 # 檔名開頭是 YYYY-MM-DD 的筆記都算日報，日期取檔名前 10 個字
 prev=""
 [ -n "$VAULT" ] && prev=$(find "$VAULT/${DFOLDER}" -name '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*.md' -not -path '*/.obsidian/*' 2>/dev/null \
@@ -219,6 +219,11 @@ prev=""
 if [ -n "$prev" ]; then
   echo "來源：${prev#$VAULT/}"
   tr -d '\r' < "$prev" | grep -E '^\s*- \[ \] *[^ ]' | grep -v '~~' || echo "無"
+  echo
+  echo "前一篇日報的發想："
+  # 「## 發想」段落的內容；任務（- [ ] 等）走待辦，空白項目與刪除線略過
+  tr -d '\r' < "$prev" | awk '/^## /{f=($0 ~ /^## 發想[ \t]*$/); next} f' \
+    | grep -vE '^\s*(-\s*)?$|^\s*- \[.\]|~~' || echo "無"
 else
   echo "無"
 fi
@@ -227,6 +232,12 @@ if [ -n "$VAULT" ] && [ -f "$todo" ]; then
   echo
   echo "待辦總表：${todo#$VAULT/}"
   tr -d '\r' < "$todo" | grep -E '^## |^\s*- \[ \] ' || echo "無"
+fi
+ideas="$VAULT/${DFOLDER}/發想.md"
+if [ -n "$VAULT" ] && [ -f "$ideas" ]; then
+  echo
+  echo "發想總表：${ideas#$VAULT/}"
+  tr -d '\r' < "$ideas" | grep -E '^\s*- *[^ ]' || echo "無"
 fi
 ) > "$T/8" &
 
