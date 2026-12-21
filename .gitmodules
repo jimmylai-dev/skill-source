@@ -38,3 +38,15 @@
 	path = sources/pstack
 	url = https://github.com/backnotprop/pstack.git
 	branch = main
+[submodule "sources/last30days"]
+	path = sources/last30days
+	url = https://github.com/mvanhorn/last30days-skill.git
+	branch = main
+[submodule "sources/reddit-search"]
+	path = sources/reddit-search
+	url = https://github.com/xheiop/reddit-search.git
+	branch = main
+[submodule "sources/speak-human-tw"]
+	path = sources/speak-human-tw
+	url = https://github.com/Raymondhou0917/speak-human-tw.git
+	branch = master
