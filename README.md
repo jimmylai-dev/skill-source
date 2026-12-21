@@ -66,7 +66,9 @@ Antigravity 在 Windows 上會略過 `~/.agents/skills` 底下的子層 Junction
 
 ### WSL
 
-WSL 不要讓 `~/.agents/skills` 連到 `/mnt/c/...`：Codex 啟動時會逐項掃描 skills，跨 Windows 磁碟解析連結會讓初始化拖到 2～3 分鐘。改在 WSL 內執行：
+WSL 不要在 `/mnt/c/...` 的 repo 上跑 `install.sh` 或 `sync-skill-links.sh`：WSL 建的 symlink Windows 讀不到，Windows 端的 skill 會失效，所以兩支腳本偵測到這種情況會直接停下。萬一已經建了，在 Windows 跑 `.\scripts\sync-junctions.ps1` 會把它們換回 Junction。
+
+WSL 也不要讓 `~/.agents/skills` 連到 `/mnt/c/...`：Codex 啟動時會逐項掃描 skills，跨 Windows 磁碟解析連結會讓初始化拖到 2～3 分鐘。改在 WSL 內執行：
 
 ```sh
 ./scripts/sync-wsl-skills.sh --dry-run   # 只預覽

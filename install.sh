@@ -15,6 +15,11 @@ fail() {
   exit 1
 }
 
+# WSL 在 Windows 磁碟上建的 symlink，Windows 讀不到；入口連到 /mnt/c 也會拖慢 Codex 啟動。
+if [[ "$repo_root" == /mnt/[a-z]/* ]] && grep -qi microsoft /proc/version 2>/dev/null; then
+  fail "這個 repo 在 Windows 磁碟上，WSL 請改跑 scripts/sync-wsl-skills.sh；Windows 端請用 install.ps1"
+fi
+
 plan_target() {
   local target="$1"
 

@@ -10,6 +10,11 @@ fail() {
   exit 1
 }
 
+# WSL 在 Windows 磁碟（/mnt/<碟>/）建的 symlink，Windows 讀不到，Windows 端的 skill 會全部失效。
+if [[ "$repo_root" == /mnt/[a-z]/* ]] && grep -qi microsoft /proc/version 2>/dev/null; then
+  fail "這個 repo 在 Windows 磁碟上，不要從 WSL 建 skill 連結；Windows 端請跑 scripts/sync-junctions.ps1，WSL 端請跑 scripts/sync-wsl-skills.sh"
+fi
+
 [[ -d "$sources_dir" ]] || fail "找不到 sources/ 目錄"
 mkdir -p "$skills_dir"
 
