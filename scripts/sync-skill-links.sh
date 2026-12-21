@@ -37,6 +37,24 @@ is_reserved() {
   return 1
 }
 
+# Windows (Git Bash) 建立的 symlink 存的是絕對路徑，WSL 讀到的是 /mnt/c/...；
+# 兩邊都改比對實際指到的位置，不比對 readlink 的字串。
+links_to() {
+  local path="$1" target="$2"
+  [[ -L "$path" ]] || return 1
+  [[ "$(readlink "$path")" == "$target" ]] && return 0
+  [[ -e "$path" ]] || return 1
+  [[ "$(cd "$path" && pwd -P)" == "$(cd "$skills_dir/$target" 2>/dev/null && pwd -P)" ]]
+}
+
+# core.symlinks=false 時 git 把 symlink checkout 成內容是目標路徑的文字檔；刪掉讓它重建成真的 symlink。
+drop_placeholder() {
+  local path="$1" target="$2"
+  if [[ -f "$path" && ! -L "$path" && "$(cat "$path")" == "$target" ]]; then
+    rm "$path"
+  fi
+}
+
 is_ignored() {
   local rel="$1" glob
   for glob in ${ignore_globs[@]+"${ignore_globs[@]}"}; do
@@ -86,7 +104,7 @@ while IFS= read -r skill_file; do
   if [[ "$frontmatter_name" != "$skill_name" ]]; then
     if [[ "$frontmatter_name" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]]; then
       old_link="$skills_dir/$skill_name"
-      if [[ -L "$old_link" && "$(readlink "$old_link")" == "$link_target" ]]; then
+      if links_to "$old_link" "$link_target"; then
         rm "$old_link"
         printf '已移除舊名稱 skill link：%s\n' "$skill_name"
       fi
@@ -98,7 +116,7 @@ while IFS= read -r skill_file; do
     source_name="${source_rel#sources/}"
     source_name="${source_name%%/*}"
     old_link="$skills_dir/$skill_name"
-    if [[ -L "$old_link" && "$(readlink "$old_link")" == "$link_target" ]]; then
+    if links_to "$old_link" "$link_target"; then
       rm "$old_link"
       printf '已移除與內建指令同名的 skill link：%s\n' "$skill_name"
     fi
@@ -108,12 +126,18 @@ while IFS= read -r skill_file; do
   link_path="$skills_dir/$skill_name"
   found=true
 
+  drop_placeholder "$link_path" "$link_target"
+
   if [[ -e "$link_path" || -L "$link_path" ]]; then
-    if [[ -L "$link_path" && "$(readlink "$link_path")" == "$link_target" ]]; then
+    if links_to "$link_path" "$link_target"; then
       continue
     fi
     if [[ -L "$link_path" ]]; then
       existing_target="$(readlink "$link_path")"
+      if [[ "$existing_target" == /* && -d "$link_path" ]]; then
+        existing_real="$(cd "$link_path" && pwd -P)"
+        [[ "$existing_real" == "$repo_root"/* ]] && existing_target="../${existing_real#"$repo_root"/}"
+      fi
       case "$existing_target" in
         ../sources/*)
           existing_source="${existing_target#../sources/}"
@@ -127,7 +151,8 @@ while IFS= read -r skill_file; do
             continue
           fi
           alias_path="$skills_dir/$target_source-$skill_name"
-          if [[ -L "$alias_path" && "$(readlink "$alias_path")" == "$link_target" ]]; then
+          drop_placeholder "$alias_path" "$link_target"
+          if links_to "$alias_path" "$link_target"; then
             continue
           fi
           [[ ! -e "$alias_path" && ! -L "$alias_path" ]] || fail "skill 名稱衝突，來源前綴名稱也已使用：$alias_path"
