@@ -48,6 +48,10 @@ prepare_submodules() {
     return
   fi
 
+  # Windows git 把 symlink checkout 成文字檔；WSL git 預設 core.symlinks=true，
+  # 會把這些檔案看成 typechange，誤判 submodule 有變更。
+  git -C "$repo_root" submodule foreach --quiet --recursive 'git config core.symlinks false'
+
   # 必須在 update --merge 之前檢查，否則有變更的 submodule 會先被 merge。
   local dirty
   dirty="$(git -C "$repo_root" submodule foreach --quiet --recursive \
@@ -56,6 +60,8 @@ prepare_submodules() {
 
   git -C "$repo_root" submodule sync --recursive
   git -C "$repo_root" submodule update --init --recursive --merge
+  # 補上這次才初始化的 submodule。
+  git -C "$repo_root" submodule foreach --quiet --recursive 'git config core.symlinks false'
 
   while IFS=' ' read -r key path; do
     [[ -n "${key:-}" && -n "${path:-}" ]] || continue
