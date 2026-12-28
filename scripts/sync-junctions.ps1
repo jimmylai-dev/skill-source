@@ -18,7 +18,8 @@
 #   - skills/graphify is a real directory: skill-codex.md is copied in as
 #     SKILL.md and references/ is linked to the Codex references
 # It also turns text placeholders left by a core.symlinks=false checkout
-# (a file holding ../sources/...) into junctions.
+# (a file holding ../sources/...) and symlinks created from WSL (which Windows
+# cannot follow) into junctions.
 #
 # Usage:
 #   .\scripts\sync-junctions.ps1 -WhatIf   # preview only, nothing is changed
@@ -49,6 +50,24 @@ function Test-Reparse($Item) { ($Item.Attributes -band $reparse) -eq $reparse }
 function Get-LinkTarget($Item) {
   $raw = $Item.Target | Select-Object -First 1
   if ($raw) { Get-NormalPath (([string]$raw) -replace '^\\\?\?\\', '') }
+}
+# A symlink created from WSL on this drive is an LX symlink (reparse tag
+# 0xA000001D). Windows cannot follow it and PowerShell reports no Target, so
+# read the target from the reparse data: a 4-byte version (2) then the UTF-8 path.
+function Get-LxLinkTarget([string]$Path) {
+  $out = @(fsutil reparsepoint query $Path 2>$null)
+  if ($LASTEXITCODE -ne 0 -or -not ($out -match '0xa000001d')) { return }
+  $bytes = @(foreach ($l in $out) {
+      if ($l -match '^[0-9a-f]{4}:\s') {
+        $hex = $l.Substring(7, [Math]::Min(48, $l.Length - 7))
+        foreach ($m in [regex]::Matches($hex, '[0-9a-f]{2}')) { [Convert]::ToByte($m.Value, 16) }
+      }
+    })
+  if ($bytes.Count -le 4 -or $bytes[0] -ne 2) { return }
+  $text = [Text.Encoding]::UTF8.GetString([byte[]]$bytes[4..($bytes.Count - 1)])
+  if ($text -match '^/mnt/([a-z])/(.*)$') { return Get-NormalPath ("$($Matches[1]):\" + $Matches[2]) }
+  if ($text.StartsWith('/')) { return }
+  Get-NormalPath (Join-Path $skillsDir $text)
 }
 # Directory.Delete(path, $false) removes the reparse point only, never the target.
 function Remove-LinkOnly([string]$Path) { [IO.Directory]::Delete($Path, $false) }
@@ -121,6 +140,19 @@ foreach ($item in Get-ChildItem -LiteralPath $skillsDir -Force) {
 
   if (Test-Reparse $item) {
     $target = Get-LinkTarget $item
+    if (-not $target) {
+      $lxTarget = Get-LxLinkTarget $path
+      if ($lxTarget -and (Test-UnderSources $lxTarget) -and [IO.Directory]::Exists($lxTarget)) {
+        if ($PSCmdlet.ShouldProcess($path, "Replace WSL symlink with junction -> $lxTarget")) {
+          Remove-LinkOnly $path
+          New-DirJunction $path $lxTarget
+          Write-Host "CONVERTED $name -> $lxTarget (was WSL symlink)"
+        }
+        $links[$name] = $lxTarget
+        $counts.Converted++
+        continue
+      }
+    }
     if ($target -and [IO.Directory]::Exists($target)) {
       if (Test-UnderSources $target) { $links[$name] = $target }
       else { $taken[$name] = "link outside sources: $target" }

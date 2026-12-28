@@ -15,6 +15,11 @@ fail() {
   exit 1
 }
 
+# WSL 在 Windows 磁碟上建的 symlink，Windows 讀不到；入口連到 /mnt/c 也會拖慢 Codex 啟動。
+if [[ "$repo_root" == /mnt/[a-z]/* ]] && grep -qi microsoft /proc/version 2>/dev/null; then
+  fail "這個 repo 在 Windows 磁碟上，WSL 請改跑 scripts/sync-wsl-skills.sh；Windows 端請用 install.ps1"
+fi
+
 plan_target() {
   local target="$1"
 
@@ -48,6 +53,10 @@ prepare_submodules() {
     return
   fi
 
+  # Windows git 把 symlink checkout 成文字檔；WSL git 預設 core.symlinks=true，
+  # 會把這些檔案看成 typechange，誤判 submodule 有變更。
+  git -C "$repo_root" submodule foreach --quiet --recursive 'git config core.symlinks false'
+
   # 必須在 update --merge 之前檢查，否則有變更的 submodule 會先被 merge。
   local dirty
   dirty="$(git -C "$repo_root" submodule foreach --quiet --recursive \
@@ -56,6 +65,8 @@ prepare_submodules() {
 
   git -C "$repo_root" submodule sync --recursive
   git -C "$repo_root" submodule update --init --recursive --merge
+  # 補上這次才初始化的 submodule。
+  git -C "$repo_root" submodule foreach --quiet --recursive 'git config core.symlinks false'
 
   while IFS=' ' read -r key path; do
     [[ -n "${key:-}" && -n "${path:-}" ]] || continue

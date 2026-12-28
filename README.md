@@ -66,7 +66,9 @@ Antigravity 在 Windows 上會略過 `~/.agents/skills` 底下的子層 Junction
 
 ### WSL
 
-WSL 不要讓 `~/.agents/skills` 連到 `/mnt/c/...`：Codex 啟動時會逐項掃描 skills，跨 Windows 磁碟解析連結會讓初始化拖到 2～3 分鐘。改在 WSL 內執行：
+WSL 不要在 `/mnt/c/...` 的 repo 上跑 `install.sh` 或 `sync-skill-links.sh`：WSL 建的 symlink Windows 讀不到，Windows 端的 skill 會失效，所以兩支腳本偵測到這種情況會直接停下。萬一已經建了，在 Windows 跑 `.\scripts\sync-junctions.ps1` 會把它們換回 Junction。
+
+WSL 也不要讓 `~/.agents/skills` 連到 `/mnt/c/...`：Codex 啟動時會逐項掃描 skills，跨 Windows 磁碟解析連結會讓初始化拖到 2～3 分鐘。改在 WSL 內執行：
 
 ```sh
 ./scripts/sync-wsl-skills.sh --dry-run   # 只預覽
@@ -75,6 +77,8 @@ WSL 不要讓 `~/.agents/skills` 連到 `/mnt/c/...`：Codex 啟動時會逐項�
 ```
 
 腳本把 `sources/`（不含 `.git`）與 `skills/` 用 rsync 鏡像到 `~/.local/share/skill-source`（可用 `SKILL_SOURCE_WSL_DIR` 改），把指向 `/mnt/c` repo 的 Junction 改成鏡像內的 symlink，確認沒有連結跑出鏡像後，才把 `~/.agents/skills` 指過去；原入口改名成 `~/.agents/skills.bak-<時間>`。WSL 原生 Claude 的 `~/.claude-sub/skills`、`~/.claude-api/skills`（可用 `CLAUDE_SKILL_DIRS` 改）會逐個 skill 連到鏡像，不動 Claude 自己管理的 `synced/`；已從鏡像消失的 skill 連結會一併清掉，`--restore` 會移除全部這類連結。鏡像不會自動更新：skill-source 有 pull、新增或移除 skill 之後要在 WSL 重跑一次（`--delete` 會一併清掉已移除的 skill）。只讀取 Windows 端，不改 Windows 的 `~/.agents/skills`。
+
+若 Claude 的 skills 目錄解析到 Windows 磁碟、來源 repo 或鏡像內，同步和 `--restore` 都會略過該目錄，保留原入口。若來源連結指回鏡像，腳本會在 rsync 前停止，避免覆蓋可用的鏡像。
 
 初版使用整個集合目錄的 symlink。若 Claude 無法載入該目錄，依設計再加入逐 skill symlink 與 macOS LaunchAgent 監看器。
 

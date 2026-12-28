@@ -20,6 +20,22 @@ read -r -a claude_dirs <<< "${CLAUDE_SKILL_DIRS:-$HOME/.claude-sub/skills $HOME/
 
 fail() { printf '錯誤：%s\n' "$1" >&2; exit 1; }
 
+# 只在 Claude 自己的 Linux 目錄建立或清除連結，避免穿過入口寫回來源或鏡像。
+filter_claude_dirs() {
+  local dir path
+  local -a safe=()
+  for dir in "${claude_dirs[@]}"; do
+    path="$(realpath -m -- "$dir")" || fail "無法解析 $dir"
+    case "$path/" in
+      /mnt/*|"$repo_root/"*|"$dest/"*)
+        printf '略過共用目錄 %s -> %s，保留原入口。\n' "$dir" "$path" >&2
+        continue ;;
+    esac
+    safe+=("$dir")
+  done
+  claude_dirs=("${safe[@]}")
+}
+
 # 移除 Claude skills 目錄中指向鏡像、但鏡像已沒有該 skill 的連結；all=1 時全部移除。
 prune_claude_links() {
   local all="$1" dir link
@@ -69,7 +85,7 @@ restore() {
 
 case "${1:-}" in
   --dry-run) dry_run=true ;;
-  --restore) restore; exit 0 ;;
+  --restore) ;;
   '') ;;
   *) fail "未知參數：$1" ;;
 esac
@@ -77,7 +93,27 @@ esac
 [[ "$(uname -r)" == *[Mm]icrosoft* ]] || fail "此腳本只供 WSL 使用"
 [[ -d "$repo_root/sources" && -d "$repo_root/skills" ]] || fail "找不到 $repo_root/sources 或 skills"
 command -v rsync >/dev/null || fail "需要 rsync（sudo apt install rsync）"
-case "$dest" in /mnt/*) fail "鏡像必須在 Linux 檔案系統，不能是 $dest" ;; esac
+dest="$(realpath -m -- "$dest")"
+case "$dest/" in /mnt/*|"$repo_root/"*|//) fail "鏡像必須在獨立的 Linux 目錄，不能是 $dest" ;; esac
+filter_claude_dirs
+if [[ "${1:-}" == --restore ]]; then
+  restore
+  exit 0
+fi
+for part in sources skills; do
+  [[ ! -L "$dest/$part" ]] || fail "鏡像子目錄不可為連結：$dest/$part"
+done
+# 舊版可能把來源連回鏡像。rsync 複製這類連結會覆蓋正常鏡像並形成循環。
+for link in "$repo_root/skills"/*; do
+  [[ -L "$link" ]] || continue
+  target="$(readlink "$link")"
+  [[ "$target" == /* ]] || target="$(realpath -ms -- "$repo_root/skills/$target")"
+  if [[ "$target" == "$dest/"* ]]; then
+    # sync-junctions.ps1 不處理指向 Linux 路徑的連結，只能先刪掉再讓它重建。
+    fail "來源指向鏡像：$link -> $target
+請先在 WSL 執行 rm '$link'，再到 Windows 執行 .\\scripts\\sync-junctions.ps1 重建 Junction。"
+  fi
+done
 
 # --force：外部連結在鏡像裡會換成實體目錄，下次同步要能把它換回連結。
 rsync_opts=(-a --delete --force --exclude=.git)
