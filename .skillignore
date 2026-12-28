@@ -31,3 +31,11 @@ superpowers/skills/subagent-driven-development
 
 # pstack：benny 是 Slack 回報自動化專用的 skill，要先設定自動化才用得到。
 pstack/automations/*
+
+# 改過的第三方 skill：2026-12-28 prompt 稽核後複製到 sources/local/ 修改，上游版本不連結。
+# 上游更新不會自動進來；要跟上時，比對上游的 SKILL.md 再手動合併。
+superpowers/skills/verification-before-completion
+superpowers/skills/receiving-code-review
+eli5/skills/eli5
+mattpocock/skills/engineering/research
+speak-human-tw

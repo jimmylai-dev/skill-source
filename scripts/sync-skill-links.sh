@@ -160,6 +160,17 @@ if [[ -f "$graphify_source/skill-codex.md" ]]; then
   fi
   cp "$graphify_source/skill-codex.md" "$graphify_manifest"
 
+  # The adapter serves both Codex and Claude Code, so patch in the Claude Code
+  # dispatch instructions. If upstream moved on, keep its text and say so.
+  graphify_patch="$repo_root/scripts/graphify-adapter.patch"
+  graphify_patched="$(mktemp)"
+  if patch -s -r /dev/null -o "$graphify_patched" "$graphify_manifest" "$graphify_patch" >/dev/null 2>&1; then
+    cat "$graphify_patched" > "$graphify_manifest"
+  else
+    printf '警告：graphify-adapter.patch 套不上新版 Graphify，保留上游原文，請更新 patch。\n' >&2
+  fi
+  rm -f "$graphify_patched"
+
   graphify_references="$graphify_dir/references"
   if [[ -L "$graphify_references" ]]; then
     unlink "$graphify_references"

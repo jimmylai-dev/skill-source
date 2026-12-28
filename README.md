@@ -26,11 +26,11 @@ git submodule add -b <upstream-branch> <repository-url> sources/<source-name>
 
 來源 repo 可以在根目錄提供一個 skill，也可以是包含多個 skills 的集合。同步腳本會為來源中非隱藏目錄內的 `SKILL.md` 建立平坦 skill links；`in-progress/` 目錄會略過。若不同來源有同名 skill，後加入的來源會以來源名稱作前綴建立 link，例如來源 `foo` 的 `retro` 會連成 `foo-retro`，保留原有 skill 名稱。Link 名稱預設是含 `SKILL.md` 的資料夾名稱；`SKILL.md` frontmatter 的 `name` 與資料夾名稱不同時，改用 frontmatter 的 `name`，並移除指向同一目標的舊資料夾名稱 link（例如 Agent-Reach 的 `agent_reach/skill` 會連成 `agent-reach`，gstack 的 `ship` 會連成 `gstack-ship`）。若決定出來的名稱仍與 Claude Code 內建指令同名（`ship`、`steward`），不會被載入，同步腳本會改連成「來源名稱-skill 名稱」。新增後提交 `.gitmodules`、submodule 指標與 `skills/` symlinks。
 
-Graphify 的上游使用 `skill-codex.md` 和平台專屬 references，不是標準 `SKILL.md`。同步腳本會把 Codex 版複製成一般檔案 `skills/graphify/SKILL.md`，並連結 Codex references；更新 Graphify submodule 後再執行同步腳本即可更新 adapter。
+Graphify 的上游使用 `skill-codex.md` 和平台專屬 references，不是標準 `SKILL.md`。同步腳本會把 Codex 版複製成一般檔案 `skills/graphify/SKILL.md`，並連結 Codex references；更新 Graphify submodule 後再執行同步腳本即可更新 adapter。複製後會套用 `scripts/graphify-adapter.patch`，補上 Claude Code 的派工寫法；套不上時會顯示警告並保留上游原文。Windows 的 `sync-junctions.ps1` 目前不套這個 patch。
 
 不該變成 skill 的 `SKILL.md` 目錄（測試 fixture、給其他 agent 的變體）寫進根目錄的 `.skillignore`，每行一個相對於 `sources/` 的 glob，例如 `gstack/test/*`。同步腳本會略過這些目錄，並移除既有的對應 link。
 
-自己寫的 skill 放在 `sources/local/<skill-name>/SKILL.md`。`sources/local/` 是一般目錄，不是 submodule，直接隨主 repo 版控；同步腳本會一樣建立 `skills/<skill-name>` link。依賴特定電腦資源的 skill（例如 `obsidian-vault` 需要本機的 Obsidian vault）要在第一步檢查資源是否存在，沒有時跳過。
+自己寫的 skill 放在 `sources/local/<skill-name>/SKILL.md`。`sources/local/` 是一般目錄，不是 submodule，直接隨主 repo 版控；同步腳本會一樣建立 `skills/<skill-name>` link。要改第三方 skill 時，也是複製到這裡修改，並把上游目錄寫進 `.skillignore`，不要直接改 submodule（安裝器遇到未提交的 submodule 變更會停止）。依賴特定電腦資源的 skill（例如 `obsidian-vault` 需要本機的 Obsidian vault）要在第一步檢查資源是否存在，沒有時跳過。
 
 例如 `mattpocock/skills` 是 skill 集合，不是單一 skill repo；它的 skills 位於 `skills/engineering/<name>`、`skills/productivity/<name>` 等子目錄。加入來源並執行同步後，個別 skill 才會出現在 `skills/<name>`。
 
