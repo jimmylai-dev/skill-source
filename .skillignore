@@ -46,3 +46,6 @@ reddit-search
 linkedin-skills
 x-skills
 threads-skills
+
+# humanizer：上游 5.0 起根目錄和 skills/humanizer 各放一份相同的 SKILL.md，只連結 skills/humanizer。
+humanizer
