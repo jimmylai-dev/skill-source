@@ -1,6 +1,6 @@
 ---
 name: blog-publish
-description: 把 Obsidian 寫好的文章發到 Hugo 部落格（jimmylai-dev.github.io），再發 LinkedIn 版。Use when 要發新文章、更新已上線的文章，或發部落格文章的 LinkedIn 版。部落格文章的 LinkedIn 版一律從這裡開始，`linkedin-repurposer` 只在流程筆記要用到時才用。
+description: 把 Obsidian 寫好的文章發到 Hugo 部落格（jimmylai-dev.github.io），再發 LinkedIn 版。Use when 要發新文章、更新已上線的文章，或發部落格文章的 LinkedIn 版。部落格文章的 LinkedIn 版一律從這裡開始，`linkedin-repurposer` 只在使用者點名，或流程筆記要用到時才用。
 ---
 
 # 部落格與 LinkedIn 發文
@@ -13,7 +13,7 @@ description: 把 Obsidian 寫好的文章發到 Hugo 部落格（jimmylai-dev.gi
 
 安全規則（流程筆記也有寫，這裡重複是因為發出去就收不回）：
 
-- 部落格文章上線或更新之前，先讓使用者看過最終文字和圖片，得到同意才做。
+- 部落格文章上線或更新：使用者說「發」或「更新上去」就算同意。但如果有使用者還沒看過的文字或圖片改動，先給使用者看過再 push。
 - 發布、修改或刪除 LinkedIn 貼文之前，先讓使用者看過最終文字和配圖，得到同意才做。
 - 部落格和 LinkedIn 都是公開的：不寫公司內部網址、系統代號、合作銀行名稱、單號和數據。
 - 部落格 repo 的 commit 不加 `Co-Authored-By`、`Claude-Session`。

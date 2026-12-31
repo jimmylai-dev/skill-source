@@ -1,6 +1,6 @@
 ---
 name: social-post
-description: 把一件小事或想法寫成 X、Threads、LinkedIn 個人貼文，審稿、用 Chrome 發布並記錄。Use when 要寫、審、發布、修改或刪除個人社群貼文。個人貼文一律從這裡開始，`x-post-writer`、`threads-post-writer`、`linkedin-post-writer` 只在流程筆記要用到時才用。從部落格文章濃縮的 LinkedIn 版用 blog-publish。
+description: 把一件小事或想法寫成 X、Threads、LinkedIn 個人貼文，審稿、用 Chrome 發布並記錄。Use when 要寫、審、發布、修改或刪除個人社群貼文。個人貼文一律從這裡開始，`x-post-writer`、`threads-post-writer`、`linkedin-post-writer` 只在使用者點名，或流程筆記要用到時才用。從部落格文章濃縮的 LinkedIn 版用 blog-publish。
 ---
 
 # 社群發文
