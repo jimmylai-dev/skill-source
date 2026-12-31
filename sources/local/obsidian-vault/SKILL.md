@@ -41,5 +41,5 @@ description: 使用者的 Obsidian 知識庫：個人筆記、專案設計概覽
 
 ## 範圍
 
-- 只新增或修改 `.md` 筆記；刪除、搬移或改名前先告知使用者。
+- 只新增或修改 `.md` 筆記，例外是 `redmine-review` 產生的 HTML 圖表；刪除、搬移或改名前先告知使用者。
 - Vault 若有雲端同步（iCloud、OneDrive、Obsidian Sync），剛寫入的檔案可能稍後才出現在其他裝置。

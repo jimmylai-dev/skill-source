@@ -1,6 +1,6 @@
 ---
 name: blog-publish
-description: 把 Obsidian 寫好的文章發到 Hugo 部落格（jimmylai-dev.github.io），再發 LinkedIn 版。Use when 要發新文章、更新已上線的文章，或發 LinkedIn 貼文。
+description: 把 Obsidian 寫好的文章發到 Hugo 部落格（jimmylai-dev.github.io），再發 LinkedIn 版。Use when 要發新文章、更新已上線的文章，或發部落格文章的 LinkedIn 版。
 ---
 
 # 部落格與 LinkedIn 發文
