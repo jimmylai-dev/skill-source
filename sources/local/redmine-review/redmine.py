@@ -107,7 +107,7 @@ def collect(args):
     for flt in ("assigned_to_id", "author_id", "updated_by"):
         rows, total = paged("/issues.json", "issues", {"status_id": "*", flt: "me"})
         if flt == "updated_by" and total and total == all_total:
-            print("注意：這台 Redmine 不支援 updated_by 篩選（回傳了全部單），略過；改由工時與 journals 補。", file=sys.stderr)
+            print("注意：這台 Redmine 不支援 updated_by 篩選（回傳了全部單），略過；只更新或留言過的單會漏掉。", file=sys.stderr)
             continue
         for r in rows:
             found[r["id"]] = r.get("updated_on")
@@ -343,7 +343,8 @@ def stats(args):
         D = dom[d]
         D["issues"] += 1; D["main"] += main; D["hours"] += hours(i)
         D["years"][i["year"]] += main
-        D["projects"][i["project"]] += 1
+        if main:
+            D["projects"][i["project"]] += 1
         D["top"].append(i)
         if not main:
             continue
