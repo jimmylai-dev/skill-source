@@ -54,3 +54,11 @@
 	path = sources/linkedin-skills
 	url = https://github.com/sergebulaev/linkedin-skills.git
 	branch = main
+[submodule "sources/x-skills"]
+	path = sources/x-skills
+	url = https://github.com/sergebulaev/x-skills.git
+	branch = main
+[submodule "sources/threads-skills"]
+	path = sources/threads-skills
+	url = https://github.com/sergebulaev/threads-skills.git
+	branch = main

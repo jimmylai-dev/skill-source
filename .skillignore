@@ -40,5 +40,7 @@ eli5/skills/eli5
 mattpocock/skills/engineering/research
 speak-human-tw
 
-# linkedin-skills：根目錄的 SKILL.md 只是 12 個 skill 的目錄頁，只連結個別 skill。
+# linkedin-skills、x-skills、threads-skills：根目錄的 SKILL.md 只是目錄頁，只連結個別 skill。
 linkedin-skills
+x-skills
+threads-skills
