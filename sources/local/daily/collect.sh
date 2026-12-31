@@ -33,7 +33,7 @@ if [ -n "$VAULT" ]; then
     DFOLDER=$(jqr -r '.folder // ""' "$dn"); DFORMAT=$(jqr -r '.format // ""' "$dn"); DTPL=$(jqr -r '.template // ""' "$dn")
     echo "Daily notes 設定：folder=${DFOLDER:-（vault 根目錄）} format=${DFORMAT:-YYYY-MM-DD} template=${DTPL:-（無）}"
   else
-    DFOLDER=""; echo "Daily notes 設定：沒有 .obsidian/daily-notes.json"
+    DFOLDER="Daily"; echo "Daily notes 設定：沒有 .obsidian/daily-notes.json，folder 用 Daily"
   fi
   [ -f "$VAULT/AGENTS.md" ] && echo "AGENTS.md：有" || echo "AGENTS.md：沒有"
   [ -d "$VAULT/Projects" ] && echo "Projects/：有" || echo "Projects/：沒有"
