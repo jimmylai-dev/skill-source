@@ -16,7 +16,9 @@
 #     skipped; only registered submodules and sources/local are scanned
 #   - links whose target disappeared are removed
 #   - skills/graphify is a real directory: skill-codex.md is copied in as
-#     SKILL.md and references/ is linked to the Codex references
+#     SKILL.md with scripts/graphify-adapter.patch applied (upstream text is
+#     kept, with a notice, when the patch no longer fits) and references/ is
+#     linked to the Codex references
 # It also turns text placeholders left by a core.symlinks=false checkout
 # (a file holding ../sources/...) and symlinks created from WSL (which Windows
 # cannot follow) into junctions.
@@ -74,11 +76,32 @@ function Remove-LinkOnly([string]$Path) { [IO.Directory]::Delete($Path, $false) 
 function New-DirJunction([string]$Path, [string]$Target) {
   New-Item -ItemType Junction -Path $Path -Target $Target | Out-Null
 }
-# Get-FileHash is missing in some Windows PowerShell 5.1 sessions; use .NET directly.
-function Get-FileSha256([string]$Path) {
-  $sha = [Security.Cryptography.SHA256]::Create()
-  try { [BitConverter]::ToString($sha.ComputeHash([IO.File]::ReadAllBytes($Path))) }
-  finally { $sha.Dispose() }
+
+# Graphify's skill-codex.md with scripts/graphify-adapter.patch applied, as LF text.
+# Both inputs are normalized first: core.autocrlf may have checked them out as CRLF.
+# Uses .NET file calls so it also works under -WhatIf.
+function Get-GraphifyManifest([string]$Source) {
+  $ErrorActionPreference = 'Continue'   # PowerShell 5.1 turns native stderr into errors
+  $utf8 = New-Object Text.UTF8Encoding($false)
+  $text = [IO.File]::ReadAllText($Source).Replace("`r`n", "`n")
+  $patch = Join-Path $root 'scripts\graphify-adapter.patch'
+  if (-not [IO.File]::Exists($patch)) { return $text }
+
+  $tmp = Join-Path ([IO.Path]::GetTempPath()) ('graphify-' + [Guid]::NewGuid().ToString('N'))
+  [IO.Directory]::CreateDirectory($tmp) | Out-Null
+  try {
+    $file = Join-Path $tmp 'SKILL.md'
+    [IO.File]::WriteAllText($file, $text, $utf8)
+    [IO.File]::WriteAllText((Join-Path $tmp 'a.patch'), [IO.File]::ReadAllText($patch).Replace("`r`n", "`n"), $utf8)
+    & git -C $tmp -c core.autocrlf=false apply a.patch *> $null
+    $patched = [IO.File]::ReadAllText($file)
+    if ($LASTEXITCODE -eq 0 -and $patched -cne $text) { return $patched }
+    Write-Host 'NOTE      graphify-adapter.patch does not fit this Graphify version; upstream text kept, update the patch'
+    $text
+  } finally {
+    $global:LASTEXITCODE = 0
+    [IO.Directory]::Delete($tmp, $true)
+  }
 }
 
 # Every registered source must be checked out, otherwise its links would look dead.
@@ -309,15 +332,18 @@ if ([IO.File]::Exists($gCodex)) {
     $gManifest = Join-Path $gDir 'SKILL.md'
     if (Test-Path -LiteralPath $gManifest -PathType Container) {
       Write-Warn "$gManifest is not a regular file; skipped"
-    } elseif ((-not [IO.File]::Exists($gManifest)) -or
-              ((Get-FileSha256 $gManifest) -ne (Get-FileSha256 $gCodex))) {
-      if ($PSCmdlet.ShouldProcess($gManifest, 'Copy skill-codex.md')) {
-        Copy-Item -LiteralPath $gCodex -Destination $gManifest -Force
-        Write-Host "COPIED    graphify\SKILL.md"
-      }
-      $counts.Created++
     } else {
-      $counts.Unchanged++
+      $gText = Get-GraphifyManifest $gCodex
+      if ((-not [IO.File]::Exists($gManifest)) -or
+          ([IO.File]::ReadAllText($gManifest).Replace("`r`n", "`n") -cne $gText)) {
+        if ($PSCmdlet.ShouldProcess($gManifest, 'Write patched skill-codex.md')) {
+          [IO.File]::WriteAllText($gManifest, $gText, (New-Object Text.UTF8Encoding($false)))
+          Write-Host "COPIED    graphify\SKILL.md"
+        }
+        $counts.Created++
+      } else {
+        $counts.Unchanged++
+      }
     }
 
     $gRef = Join-Path $gDir 'references'
