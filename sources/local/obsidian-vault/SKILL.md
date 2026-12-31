@@ -9,7 +9,7 @@ description: 使用者的 Obsidian 知識庫：個人筆記、專案設計概覽
 
 執行 `bash <此 skill 目錄>/vault-path.sh`（Windows 用 Git Bash 跑；需要 `jq`）。它依序看環境變數 `OBSIDIAN_VAULT` 和 Obsidian 自己的 vault 清單，印出這台電腦的 vault 路徑。以下的 `<vault>` 都指這個路徑，工具權限以它為準。
 
-- 沒有輸出：告訴使用者這台電腦找不到 Obsidian 知識庫，可以設定 `OBSIDIAN_VAULT`，然後回到原本的任務。
+- 沒有輸出：先看 stderr 的說明，並確認有 `jq`。告訴使用者找不到 Obsidian 知識庫和查到的原因（`OBSIDIAN_VAULT` 指向不存在的資料夾、缺 `jq`，或這台電腦沒有 vault 紀錄，可以設定 `OBSIDIAN_VAULT`），然後回到原本的任務。
 - stderr 有「其他 vault」：這台電腦有多個 vault，腳本選了開著的那個。這次對話第一次用到時，向使用者確認選對了；選錯就請使用者設定 `OBSIDIAN_VAULT`。
 
 每台電腦的 vault 結構可能不同。讀寫前先看 `<vault>` 根目錄有沒有 `AGENTS.md`、首頁筆記和 `Projects/`；下面提到的檔案或資料夾不存在時，就跳過那一步，改照 vault 裡既有筆記的資料夾、模板與 frontmatter 寫。
@@ -29,13 +29,14 @@ description: 使用者的 Obsidian 知識庫：個人筆記、專案設計概覽
 
 1. 完整讀 `<vault>/AGENTS.md`，位置、模板、標籤與完成檢查都以它為準。沒有 `AGENTS.md` 時，先看同類筆記放在哪、用什麼 frontmatter，照著寫。
 2. 載入 `obsidian-markdown` skill 後寫出草稿，wikilink、embed、callout 與 properties 照它的語法寫。要寫日報（每日概要、當天回顧）時改載入 `daily` skill，由它收集與撰寫。內容屬於某個專案、且 vault 有 `Projects/<專案>/設計概覽.md` 時，同一次也更新它的 `updated`、現況、下一步與決策紀錄。
-3. 把草稿整理成原子筆記：一張卡片只講一件事，標題就是那件事，內文短到一眼讀完。
+3. 把卡片草稿整理成原子筆記：一張卡片只講一件事，標題就是那件事，內文短到一眼讀完。
+   - 設計概覽、handoff、ADR、詞彙表、日報與回顧報告不是卡片，沿用各自的格式，不拆。專案決策照樣記在設計概覽的決策紀錄。
    - 寫到另一件事（另一個流程、測試資料、測試紀錄、SQL、決策）時，先用 `rg` 找 vault 有沒有現成的筆記；有就用 `[[連結]]` 指過去，沒有就另開一張卡片再連結。原處只留一句摘要和連結。
    - 要把內容加進既有筆記前，先確認它和那張卡片講的是同一件事；不是就另開一張。
    - 新卡片放在相關筆記的同一個資料夾；資料夾裡已有編號（例如 `10 測試-新增.md`），新卡片就照編號規則取名。
    - 同一個主題拆出好幾張卡片時，留一張總覽卡片列出各卡片的 `[[連結]]`，讓人從那裡進去。
 4. 潤稿：每一篇新增或改寫的筆記都要潤過才算寫完，卡片、每日日誌、handoff、設計概覽都一樣。
-   - 中文筆記載入 `speak-human-tw` skill。使用者已授權在這個流程直接套用修改，不用先列清單等確認。整篇英文的筆記才用 `humanizer` skill 的 file mode。
+   - 中文筆記載入 `speak-human-tw` skill。使用者已授權在這個流程直接套用修改，不用先列清單等確認。整篇英文的筆記才用 `humanizer` skill，照它編輯檔案的規則直接改筆記檔。
    - 只改敘述文字；frontmatter、程式碼、指令、路徑、表格資料、引文與 `[[wikilink]]` 保持原樣，所有事實、數字與日期都要留住。缺少的事實不要編，也不要在筆記裡留「（需作者補充）」，寫成樸素的句子，回報時再說缺什麼。
    - 改完逐句對照潤稿前的版本，意思有增減或改變的句子就改回來。例如「原本想逃避的感受」改成「當下想逃避的感受」，意思就變了。
    - 載入不到需要的 skill 時先停下，請使用者重跑 `skill-source` 的安裝（Mac 用 `install.sh`，Windows 用 `install.ps1`，WSL 用 `scripts/sync-wsl-skills.sh`），裝好後再寫入。
@@ -45,5 +46,6 @@ description: 使用者的 Obsidian 知識庫：個人筆記、專案設計概覽
 
 ## 範圍
 
-- 只新增或修改 `.md` 筆記，例外是 `redmine-review` 產生的 HTML 圖表；刪除、搬移或改名前先告知使用者。
+- 只新增或修改 `.md` 筆記，例外是 `redmine-review` 產生的 HTML 圖表，以及流程筆記要求存放的圖片和原始檔。
+- 刪除、搬移或改名前先得到使用者同意，整理完要移除的剪藏也一樣。
 - Vault 若有雲端同步（iCloud、OneDrive、Obsidian Sync），剛寫入的檔案可能稍後才出現在其他裝置。
