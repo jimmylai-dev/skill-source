@@ -7,7 +7,7 @@ description: 把 Obsidian 寫好的文章發到 Hugo 部落格（jimmylai-dev.gi
 
 流程只寫在 Obsidian 的 `Projects/blog/部落格發文流程.md`，這個 skill 不另外寫一份。
 
-1. 用 `obsidian-vault` skill 的 `vault-path.sh` 找到 vault。找不到 vault 或這份筆記時，告訴使用者這台電腦沒有發文流程，停下。
+1. 用 `obsidian-vault` skill 的 `vault-path.sh` 找到 vault。找到 vault 但沒有這份筆記，而 stderr 列出「其他 vault」時，先問使用者是不是選錯 vault。其他找不到 vault 或筆記的情況，告訴使用者這台電腦沒有發文流程，停下。
 2. 完整讀 `部落格發文流程.md`，照它的步驟做，從使用者要的那一步開始（例如只改文章就從第 3 步開始）。
 3. 改到筆記裡的文字時，照 `obsidian-vault` skill 的寫入規則，包括第 4 步的潤稿。
 
