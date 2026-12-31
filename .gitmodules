@@ -50,3 +50,7 @@
 	path = sources/speak-human-tw
 	url = https://github.com/Raymondhou0917/speak-human-tw.git
 	branch = master
+[submodule "sources/linkedin-skills"]
+	path = sources/linkedin-skills
+	url = https://github.com/sergebulaev/linkedin-skills.git
+	branch = main
